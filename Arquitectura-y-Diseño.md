@@ -2,83 +2,90 @@
 
 ## Introducción
 
-Esta página describe la organización técnica prevista para Centinela, las responsabilidades principales de sus componentes, el modelo de datos y las decisiones de diseño necesarias para garantizar la coherencia del inventario y el seguimiento de las solicitudes.
+Esta página recoge la arquitectura conceptual de Centinela, las responsabilidades de sus componentes, el modelo de datos y las decisiones de diseño que condicionan el desarrollo.
 
-La arquitectura definitiva se completará cuando se hayan acordado las tecnologías, el framework y la estructura concreta del código.
+El proyecto sigue un enfoque de desarrollo dirigido por especificaciones: primero se define y aprueba qué necesita el sistema; después se planifica, implementa y verifica el incremento correspondiente.
+
+La arquitectura técnica concreta se completará a medida que se confirmen las tecnologías y las decisiones del equipo. No se consideran definitivas herramientas o soluciones que todavía no se hayan aprobado.
 
 ## Arquitectura general
 
-Centinela será una aplicación web accesible desde un navegador. Su funcionamiento se organizará conceptualmente en tres partes:
+Centinela será una aplicación web accesible desde un navegador. Conceptualmente, el sistema se organiza en tres capas de responsabilidad.
 
-### 1. Interfaz de usuario
+### 1. Presentación
 
-Será la parte con la que interactuarán el personal técnico y el personal de almacén.
+Es la parte con la que interactúan los usuarios.
 
-Sus responsabilidades principales serán:
-- Mostrar el catálogo de piezas y sus existencias.
-- Permitir la creación y el seguimiento de solicitudes.
-- Mostrar las solicitudes pendientes al personal de almacén.
-- Ofrecer las acciones de aceptación, rechazo y entrega.
-- Mostrar mensajes de validación y confirmación.
-- Adaptar las opciones disponibles al rol del usuario.
+Sus responsabilidades son:
+- Mostrar el catálogo de piezas y su disponibilidad.
+- Permitir la creación y consulta de solicitudes.
+- Mostrar al personal de almacén las solicitudes pendientes.
+- Proporcionar las acciones de aceptación, rechazo y entrega.
+- Mostrar mensajes de confirmación, validación y error.
+- Facilitar la navegación mediante teclado y una presentación comprensible.
 
 ### 2. Lógica de negocio
 
-Contendrá las reglas que determinan cómo funciona el sistema, independientemente de la presentación de las pantallas.
+Contiene las reglas que determinan el comportamiento de Centinela.
 
-Sus responsabilidades principales serán:
-- Validar las solicitudes y sus cantidades.
-- Calcular el stock disponible.
-- Generar referencias únicas.
-- Gestionar los cambios de estado.
-- Comprobar permisos y restricciones.
-- Controlar las cancelaciones, aceptaciones, rechazos y entregas.
-- Evitar que las operaciones simultáneas produzcan inconsistencias en el inventario.
+Sus responsabilidades son:
+- Validar los datos introducidos por los usuarios.
+- Comprobar la disponibilidad del inventario.
+- Crear solicitudes y generar referencias únicas.
+- Controlar las transiciones permitidas entre estados.
+- Gestionar las reservas virtuales de stock.
+- Coordinar cancelaciones, aceptaciones, rechazos y entregas.
+- Evitar inconsistencias cuando varias operaciones afectan simultáneamente al mismo inventario.
+- Comprobar que cada usuario puede ejecutar únicamente las operaciones autorizadas.
 
 ### 3. Persistencia de datos
 
-Será responsable de almacenar y recuperar la información necesaria para el funcionamiento de la aplicación.
+Se encarga de almacenar y recuperar la información necesaria para el funcionamiento del sistema.
 
-Deberá conservar, como mínimo:
-- El catálogo de piezas.
-- Las solicitudes y sus datos asociados.
+Deberá permitir conservar:
+- El catálogo de piezas ficticias.
+- Los usuarios y sus roles.
+- Las solicitudes y sus referencias.
+- Las cantidades solicitadas y las tareas asociadas.
 - Los estados y las fechas relevantes.
-- La información necesaria para identificar a los usuarios y sus roles.
-- Los motivos de rechazo y cancelación, cuando corresponda.
-- Los movimientos de stock que se decida registrar.
+- Los motivos de rechazo y los datos de cancelación que se decida registrar.
+- Los movimientos de inventario, si se implementa la historia correspondiente.
 
 ## Roles y permisos
 
-El sistema distinguirá dos roles principales.
+### Personal técnico
 
-**Personal técnico**
+Puede:
 - Consultar las piezas disponibles.
 - Crear solicitudes.
 - Consultar sus propias solicitudes.
-- Cancelar sus solicitudes mientras estén pendientes.
+- Cancelar sus solicitudes mientras continúen pendientes.
 
-**Personal de almacén**
+No puede aceptar o rechazar solicitudes ni realizar ajustes de inventario.
+
+### Personal de almacén
+
+Puede:
 - Consultar las solicitudes pendientes.
 - Aceptar o rechazar solicitudes.
-- Registrar entregas.
-- Dar de alta piezas.
-- Ajustar existencias.
+- Registrar las entregas.
+- Dar de alta piezas ficticias.
+- Ajustar las existencias cuando la funcionalidad esté disponible.
+- Consultar los movimientos registrados del inventario cuando se implemente esa funcionalidad.
 
-La autorización deberá comprobarse en la lógica de negocio o en el servidor, no únicamente ocultando botones en la interfaz.
+Los permisos deben comprobarse en el servidor o en la lógica de negocio. Ocultar un botón en la interfaz no constituye por sí solo un control de acceso suficiente.
 
 ## Modelo de datos conceptual
 
-El modelo inicial estará compuesto por las siguientes entidades.
-
 ### Usuario
 
-Representa a una persona que accede al sistema.
+Representa a una persona que utiliza el sistema.
 
 Atributos previstos:
 - Identificador.
 - Nombre o identificador de acceso.
 - Rol.
-- Datos de autenticación que sean necesarios según la solución elegida.
+- Información de autenticación necesaria según la solución elegida.
 
 ### Pieza
 
@@ -94,7 +101,7 @@ Atributos previstos:
 
 ### Solicitud
 
-Representa la petición de una pieza realizada por un usuario.
+Representa una petición de una pieza realizada por un usuario.
 
 Atributos previstos:
 - Identificador interno.
@@ -103,12 +110,12 @@ Atributos previstos:
 - Pieza solicitada.
 - Cantidad.
 - Tarea de mantenimiento asociada.
-- Estado.
+- Estado actual.
 - Fecha y hora de creación.
 - Motivo de rechazo, cuando corresponda.
-- Información temporal y de usuario necesaria para registrar las operaciones relevantes.
+- Datos de las operaciones de gestión necesarios para mantener la trazabilidad.
 
-Cada solicitud estará asociada a una única pieza.
+Cada solicitud corresponde a una única pieza.
 
 ### Movimiento de inventario
 
@@ -123,114 +130,151 @@ Atributos previstos:
 - Usuario responsable.
 - Motivo, cuando corresponda.
 
-El registro de movimientos permitirá consultar las entregas y los ajustes manuales si se implementa la funcionalidad correspondiente.
+Esta entidad permitirá implementar el histórico de movimientos previsto en US-013. Su alcance definitivo dependerá de la implementación de esa historia.
 
-## Relaciones principales
+## Relaciones entre entidades
 
-- Un usuario técnico puede crear muchas solicitudes.
+- Un usuario puede crear varias solicitudes.
 - Cada solicitud pertenece a un único usuario solicitante.
-- Cada solicitud hace referencia a una única pieza.
-- Una pieza puede aparecer en muchas solicitudes.
-- Una pieza puede tener muchos movimientos de inventario.
-- Cada movimiento de inventario corresponde a una pieza y registra la operación responsable del cambio.
+- Cada solicitud está asociada a una única pieza.
+- Una pieza puede aparecer en varias solicitudes.
+- Una pieza puede tener varios movimientos de inventario.
+- Cada movimiento corresponde a una pieza y registra la operación que produjo el cambio.
 
-## Gestión del stock
+Las restricciones de integridad deberán impedir referencias duplicadas y relaciones incoherentes.
 
-Para mantener la coherencia del inventario, se distinguirán las existencias físicas de las unidades reservadas virtualmente.
+## Gestión del inventario
 
-El stock disponible se calculará mediante la siguiente expresión:
+Para evitar comprometer unidades que ya no están disponibles, Centinela distinguirá entre stock físico y stock reservado.
 
 **Stock disponible = stock físico − unidades reservadas**
 
-Las unidades reservadas serán las correspondientes a solicitudes aceptadas que todavía no se hayan entregado.
+Las unidades reservadas corresponden a solicitudes aceptadas que todavía no se han entregado.
 
-Las solicitudes pendientes no reservarán stock. Al aceptar una solicitud, el sistema comprobará que la cantidad solicitada está disponible y registrará la reserva correspondiente.
+Las solicitudes pendientes no reservan stock. La aceptación de una solicitud debe comprobar la disponibilidad y reservar virtualmente la cantidad solicitada.
 
-Cuando se entregue una solicitud:
-1. Se comprobará que su estado es Aceptada.
-2. Se verificará que las existencias son suficientes.
-3. Se descontará la cantidad entregada del stock físico.
-4. Se cambiará el estado de la solicitud a Entregada.
-5. Se registrará el movimiento de inventario, si esta funcionalidad está implementada.
+Cuando se registre una entrega, el sistema deberá:
 
-Las operaciones relacionadas deberán ejecutarse de forma atómica para evitar que se actualice el estado sin modificar el stock, o viceversa.
+1. Comprobar que la solicitud está en estado Aceptada.
+2. Verificar que la operación puede completarse sin dejar el stock en negativo.
+3. Descontar del stock físico la cantidad solicitada.
+4. Cambiar el estado de la solicitud a Entregada.
+5. Registrar el movimiento de inventario cuando corresponda.
+
+El cambio de estado y la actualización del stock deben realizarse dentro de una única transacción de base de datos. Si una parte falla, la operación completa debe revertirse.
 
 ## Concurrencia e integridad
 
-El sistema debe contemplar que dos usuarios puedan realizar operaciones sobre el mismo inventario al mismo tiempo.
+El sistema debe controlar las operaciones simultáneas que afecten a las mismas existencias.
 
-Por ejemplo, si solo queda una unidad disponible, no se deben aceptar dos solicitudes que pretendan reservar esa misma unidad.
+Por ejemplo, si queda una única unidad disponible, no se pueden aceptar dos solicitudes que pretendan reservarla.
 
-Para evitarlo, las comprobaciones de disponibilidad y las reservas deberán realizarse mediante operaciones seguras frente a concurrencia en la base de datos.
+Para garantizarlo:
+- La comprobación de disponibilidad y la reserva deben realizarse de forma segura frente a operaciones simultáneas.
+- Las referencias de solicitud deben ser únicas.
+- El stock no puede quedar en negativo.
+- Una solicitud solo puede aceptarse, rechazarse o cancelarse si continúa pendiente.
+- Una solicitud solo puede marcarse como entregada si está aceptada.
+- Una entrega no puede descontar las existencias más de una vez.
+- Las transiciones de estado deben respetar las reglas de negocio.
 
-También deberán garantizarse las siguientes condiciones:
-- Las referencias de solicitud serán únicas.
-- El stock físico no podrá ser negativo.
-- Solo las solicitudes pendientes podrán aceptarse, rechazarse o cancelarse.
-- Solo las solicitudes aceptadas podrán marcarse como entregadas.
-- Las entregas no podrán descontar stock más de una vez.
-- Los cambios de estado deberán respetar las transiciones permitidas.
+La técnica concreta de bloqueo, aislamiento o control de concurrencia se decidirá según el sistema gestor de bases de datos finalmente elegido.
 
-La técnica concreta para implementar estas garantías dependerá de la base de datos y las tecnologías seleccionadas.
+## Trazabilidad y auditoría
 
-## Diseño de la interfaz
+La trazabilidad es uno de los principios fundamentales de Centinela y de Corvalen Dynamics.
 
-La aplicación se organizará alrededor de las principales tareas de cada usuario.
+Cada solicitud tendrá una referencia única que permitirá identificarla durante su ciclo de vida.
 
-### Vistas para el personal técnico
-- Catálogo y búsqueda de piezas.
-- Formulario de solicitud.
-- Apartado «Mis solicitudes».
-- Detalle y seguimiento de una solicitud.
+Las operaciones relevantes deberán conservar información suficiente para conocer qué ocurrió y cuándo. En particular, la aceptación y el rechazo deben registrar la fecha y hora, así como el usuario responsable. Los ajustes de stock deberán incluir un motivo obligatorio.
 
-### Vistas para el personal de almacén
-- Listado de solicitudes pendientes.
-- Detalle de una solicitud.
-- Acciones para aceptar, rechazar y registrar la entrega.
-- Alta de piezas.
-- Ajuste de existencias.
-
-Las pantallas deberán mostrar mensajes claros cuando no haya resultados, cuando una operación se complete correctamente o cuando exista un error de validación.
-
-## Tecnologías
-
-Las tecnologías concretas todavía deberán quedar registradas cuando el equipo tome una decisión definitiva.
-
-Se documentarán, como mínimo:
-- Lenguaje o lenguajes de programación.
-- Framework o tecnología de la aplicación web.
-- Sistema gestor de bases de datos.
-- Herramientas de control de versiones.
-- Herramientas de gestión del proyecto.
-- Entorno de ejecución y despliegue.
-
-La selección deberá respetar las restricciones de la asignatura y las decisiones acordadas por el equipo.
+Si se implementa US-013, el histórico de movimientos será de solo lectura y recogerá las entregas y los ajustes manuales registrados desde la incorporación de esa funcionalidad.
 
 ## Organización del código
 
-Se recomienda mantener separadas las responsabilidades principales:
+Se recomienda separar las responsabilidades del proyecto en los siguientes módulos conceptuales:
 
-- **Presentación:** páginas, componentes y formularios de la interfaz.
-- **Servicios o lógica de negocio:** validaciones, reglas de stock y gestión de solicitudes.
-- **Acceso a datos:** consultas y operaciones sobre la base de datos.
+- **Presentación:** páginas, componentes y formularios.
+- **Lógica de negocio:** validaciones, reglas de stock y gestión de solicitudes.
+- **Acceso a datos:** consultas y operaciones de persistencia.
 - **Modelos:** representación de usuarios, piezas, solicitudes y movimientos.
-- **Pruebas:** comprobación del comportamiento de las funcionalidades y de las reglas de negocio.
+- **Pruebas:** comprobación del comportamiento esperado y de las reglas de negocio.
 
-Esta organización busca facilitar el mantenimiento y evitar que las reglas importantes del inventario dependan únicamente de la interfaz.
+La estructura definitiva de carpetas, módulos y clases se documentará una vez acordada y aplicada en el repositorio.
 
-La estructura definitiva de carpetas y módulos se añadirá cuando se haya establecido la organización real del repositorio.
+## Tecnologías y herramientas
 
-## Decisiones de diseño pendientes
+Las tecnologías concretas de implementación deberán registrarse cuando estén aprobadas por el equipo y sean compatibles con los requisitos de la asignatura.
 
-Las siguientes decisiones deberán concretarse durante el desarrollo:
-
-- Framework y lenguaje de programación.
+La documentación técnica recogerá:
+- Lenguajes de programación.
+- Framework o tecnología web.
 - Sistema gestor de bases de datos.
-- Método de autenticación.
-- Implementación concreta de los roles y permisos.
-- Estrategia de transacciones y control de concurrencia.
-- Formato y generación de las referencias de solicitud.
-- Alcance definitivo del historial de movimientos.
-- Entorno de despliegue.
+- Entorno de ejecución.
+- Herramientas de pruebas y validación.
+- Procedimiento de instalación y ejecución.
+- Instrucciones necesarias para evaluar el incremento.
 
-Las decisiones adoptadas se documentarán junto con su justificación y, cuando corresponda, las alternativas que se hayan considerado.
+Las herramientas de trabajo acordadas son:
+
+- **GitHub:** repositorio de código, especificaciones y Wiki.
+- **Jira:** seguimiento de historias, tareas y planificación.
+- **Discord:** comunicación del equipo.
+- **Excel:** catálogo de requisitos, estimaciones y cálculos de capacidad.
+- **ProjectLibre:** planificación temporal del proyecto.
+
+## Flujo de trabajo del desarrollo
+
+El desarrollo seguirá la siguiente secuencia:
+
+1. Identificar la necesidad y vincularla a un objetivo.
+2. Definir la historia de usuario y sus criterios de aceptación.
+3. Revisar que cumple el Definition of Ready.
+4. Estimar el esfuerzo y comprobar las dependencias.
+5. Descomponer la historia en tareas.
+6. Implementar el código y las pruebas correspondientes.
+7. Revisar e integrar los cambios.
+8. Verificar los criterios de aceptación y los requisitos no funcionales.
+9. Actualizar la documentación y registrar las evidencias.
+10. Comprobar que se cumple el Definition of Done.
+
+Los agentes de revisión configurados en `.github/agents` podrán proponer mejoras sobre las especificaciones y la planificación. Sus propuestas se registrarán en la página «Revisión de IA y Trazabilidad Mínima», indicando la decisión tomada por el equipo y su justificación.
+
+## Capacidad y planificación
+
+El equipo tiene una capacidad nominal de 30 horas semanales: cinco integrantes con una dedicación acordada de seis horas por persona.
+
+Tras descontar las ceremonias, la coordinación asociada a cada rol y el margen para imprevistos, la capacidad efectiva estimada es de **15,5 horas-persona por sprint semanal**.
+
+Esta cifra será la referencia inicial para asignar historias al Sprint Backlog y evaluar la viabilidad del trabajo.
+
+El núcleo formado por las historias Must have y Should have suma 48 horas-persona, equivalentes a aproximadamente 3,1 sprints de capacidad efectiva. El catálogo completo suma 88,5 horas-persona.
+
+Estas cifras son estimaciones de esfuerzo. La duración real dependerá de las dependencias, la distribución de tareas, las pruebas, las revisiones y los posibles cambios de alcance.
+
+## Responsabilidades técnicas y de calidad
+
+El equipo distribuye las responsabilidades de la siguiente manera:
+
+- **Product Owner:** mantiene y prioriza el Product Backlog, aclara las necesidades del producto y acepta o rechaza las funcionalidades terminadas.
+- **Scrum Master:** facilita el proceso de trabajo, ayuda a eliminar bloqueos y vela por el cumplimiento de los acuerdos del equipo.
+- **Tech Lead:** coordina las decisiones de arquitectura, establece los estándares de código y dirige las revisiones técnicas.
+- **DevOps / QA:** coordina la estrategia de pruebas, los entornos y la comprobación de los requisitos no funcionales.
+- **Developer:** implementa las funcionalidades y las pruebas asociadas, colaborando en la estimación y planificación técnica.
+
+Las decisiones de producto corresponden al Product Owner y las decisiones técnicas se gestionan conforme a los acuerdos del equipo. Las decisiones relevantes y sus consecuencias deben documentarse.
+
+## Decisiones técnicas pendientes
+
+Se mantendrá un registro de las decisiones que todavía deban concretarse, incluyendo:
+
+- Lenguaje y framework definitivos.
+- Sistema gestor de bases de datos.
+- Método de autenticación y autorización.
+- Implementación de las transacciones y del control de concurrencia.
+- Formato de las referencias de solicitud.
+- Estructura final de módulos y carpetas.
+- Estrategia de pruebas automatizadas.
+- Procedimiento de instalación, ejecución y evaluación.
+
+Cuando se tome una decisión, se documentarán la alternativa elegida, su justificación y los documentos afectados. Las decisiones importantes deberán conservarse en la Wiki para que puedan ser revisadas por el equipo y por terceros.
