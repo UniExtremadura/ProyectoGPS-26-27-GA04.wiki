@@ -215,4 +215,4 @@ El proyecto se considera **VIABLE**. El análisis demuestra que puede ejecutarse
 
 Este margen garantiza tiempo suficiente para absorber posibles retrasos o la inclusión futura de historias complementarias.
 
-image::url[alt]
+![Viabilidad](images/viabilidad.png)
