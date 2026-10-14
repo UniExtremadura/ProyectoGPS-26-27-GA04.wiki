@@ -192,10 +192,27 @@ Durante la revisión de los requisitos se utilizarán los agentes configurados e
 
 Las propuestas se registrarán en la página «Revisión de IA y Trazabilidad Mínima», indicando si se aceptan o rechazan y la justificación de la decisión. Las sugerencias de los agentes no sustituyen la decisión del equipo ni la aprobación del Product Owner.
 
-## Viabilidad inicial
+## Planificación, Coste y Viabilidad (Release 1)
 
-La capacidad efectiva estimada es de 15,5 horas-persona por sprint semanal.
+### 1. Primera aproximación a la planificación
+La planificación inicial se ha estructurado en 6 iteraciones (sprints) de una semana de duración. La asignación de las historias de usuario se ha realizado priorizando el núcleo crítico del sistema (Must have y Should have) en los primeros sprints, asegurando que ninguna iteración supere la capacidad efectiva del equipo. 
 
-El esfuerzo de las historias Must have y Should have suma 48 horas-persona. Por tanto, el esfuerzo del núcleo prioritario representa aproximadamente 3,1 sprints de capacidad efectiva.
+El desglose detallado por historia, persona e iteración se encuentra en el archivo Excel adjunto (Hojas "Coste" y "Carga y Capacidad").
 
-Esta estimación permite valorar la viabilidad inicial, pero no garantiza por sí sola la finalización en una fecha concreta: la planificación deberá considerar las dependencias, las revisiones, las pruebas y la capacidad real de cada iteración.
+### 2. Cálculo de coste
+El presupuesto de la Release 1 se ha calculado multiplicando el esfuerzo planificado por la tarifa media ponderada del equipo.
+
+*   **Tarifa media ponderada:** 33,03 €/h-p
+*   **Esfuerzo planificado:** 64,5 h-p
+*   **Coste total estimado:** 2.130,58 €
+
+### 3. Revisión de viabilidad
+El proyecto se considera **VIABLE**. El análisis demuestra que puede ejecutarse sin sobreasignación de recursos en ningún sprint:
+
+*   **Capacidad efectiva por sprint:** 15,5 h-p
+*   **Capacidad total del proyecto (6 sprints):** 93 h-p
+*   **Margen disponible para imprevistos:** 28,5 h-p (31% de la capacidad total)
+
+Este margen garantiza tiempo suficiente para absorber posibles retrasos o la inclusión futura de historias complementarias.
+
+image::url[alt]
