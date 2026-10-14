@@ -215,4 +215,4 @@ El proyecto se considera **VIABLE**. El análisis demuestra que puede ejecutarse
 
 Este margen garantiza tiempo suficiente para absorber posibles retrasos o la inclusión futura de historias complementarias.
 
-![Viabilidad](images/viabilidad.png)
+![Viabilidad](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/blob/main/images/viabilidad.png)
