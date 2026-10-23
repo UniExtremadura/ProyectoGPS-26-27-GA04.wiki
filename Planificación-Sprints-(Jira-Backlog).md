@@ -5,7 +5,7 @@ Este documento centraliza la información cruzada entre las estimaciones técnic
 **Notas de configuración para el equipo:**
 *   **Tiempo:** El formato (ej. `4h 30m`) es el requerido por el campo "Estimación original" de Jira.
 *   **Subtareas:** Todas las tareas con 2 asignados deben dividirse en Jira creando una subtarea por persona (asignando a cada uno el tiempo correspondiente de la reunión/tarea).
-*   **Prioridad:** Mapeo directo del Excel (MGT/Must = Highest, Should = High, Could = Medium).
+*   **Prioridad:** Mapeo directo del Excel (MGT/Must = Highest, Should = High, Could = Medium, Won't have = Low).
 
 ---
 
