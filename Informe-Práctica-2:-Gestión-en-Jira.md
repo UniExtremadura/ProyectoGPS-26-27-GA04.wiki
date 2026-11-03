@@ -34,24 +34,20 @@ La siguiente tabla identifica al integrante del equipo responsable de introducir
 
 | Historia de usuario | Responsable de introducción |
 |---------------------|-----------------------------|
-| US-001 | Pendiente |
-| US-002 | Pendiente |
-| US-003 | Pendiente |
-| US-004 | Pendiente |
-| US-005 | Pendiente |
-| US-006 | Pendiente |
-| US-007 | Pendiente |
-| US-008 | Pendiente |
-| US-009 | Pendiente |
-| US-010 | Pendiente |
-| US-011 | Pendiente |
-| US-012 | Pendiente |
-| US-013 | Pendiente |
-| US-014 | Pendiente |
-| US-015 | Pendiente |
-| US-016 | Pendiente |
-| US-017 | Pendiente |
-| US-018 | Pendiente |
+| US-001 | Jorge Acedo Guerra |
+| US-002 | Sergio Jiménez Cruces |
+| US-003 | Elena Cancho González |
+| US-004 | Alfonso Canal Sánchez |
+| US-005 | Adolfo Lozano López |
+| US-006 | Jorge Acedo Guerra |
+| US-007 | Alfonso Canal Sánchez |
+| US-008 | Sergio Jiménez Cruces |
+| US-009 | Elena Cancho González |
+| US-010 | Elena Cancho González |
+| US-011 | Jorge Acedo Guerra |
+| US-012 | Sergio Jiménez Cruces |
+| US-013 | Adolfo Lozano López |
+| US-014 | Alfonso Canal Sánchez |
 
 La distribución de responsabilidades se documenta para garantizar la trazabilidad del proceso de migración y permitir identificar quién realizó el registro de cada requisito.
 
