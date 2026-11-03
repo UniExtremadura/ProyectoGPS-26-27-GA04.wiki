@@ -25,6 +25,34 @@ Este enfoque ágil justifica que los registros de actividad del sistema recaigan
 *   **Gestión de Dependencias (Trazabilidad):** Trazado de las relaciones funcionales identificadas en ProjectLibre utilizando los enlaces de bloqueo interno de Jira (*"is blocked by"* / *"blocks"*).
 *   **Registro de Tiempo (Log Work) y Seguimiento:** Parametrización del campo *Estimación original* en horas y ejecución simulada de los Sprints finalizados, introduciendo las imputaciones manuales de tiempo según las fechas de nuestro calendario base.
 
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h3><span>Responsables de introducción de requisitos en Jira</span></h3><p><span>Durante el traslado de la planificación desde ProjectLibre a Jira, se realizó el registro de las historias de usuario del Product Backlog, manteniendo sus identificadores, épicas, estimaciones y dependencias.</span></p><p><span>La siguiente tabla identifica al integrante del equipo responsable de introducir cada requisito en Jira. Esta responsabilidad corresponde al registro de la historia en la herramienta y no necesariamente a su posterior implementación.</span></p>
+Historia de usuario | Responsable de introducción
+-- | --
+US-001 | Pendiente
+US-002 | Pendiente
+US-003 | Pendiente
+US-004 | Pendiente
+US-005 | Pendiente
+US-006 | Pendiente
+US-007 | Pendiente
+US-008 | Pendiente
+US-009 | Pendiente
+US-010 | Pendiente
+US-011 | Pendiente
+US-012 | Pendiente
+US-013 | Pendiente
+US-014 | Pendiente
+US-015 | Pendiente
+US-016 | Pendiente
+US-017 | Pendiente
+US-018 | Pendiente
+
+<p><span>La distribución de responsabilidades se documenta para garantizar la trazabilidad del proceso de migración y permitir identificar quién realizó el registro de cada requisito.</span></p></body></html><!--EndFragment-->
+</body>
+</html>
+
 ## 3. Criterios Avanzados de Asignación y Esfuerzo
 
 El reto técnico principal de esta práctica ha sido adaptar una planificación multicomponente a las restricciones nativas de Jira (que solo permite un único responsable por incidencia principal), sin alterar ni un solo céntimo del coste presupuestado ni duplicar las horas de esfuerzo. Para solucionarlo, el equipo implementó la siguiente regla de negocio:
