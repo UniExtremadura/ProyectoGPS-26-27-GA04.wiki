@@ -2,9 +2,9 @@
 
 ## 1. Historias implementadas
 
-Se han implementado las 14 historias de usuario de los sprints IT-001 a IT-006
-(64,5 horas-persona estimadas). Cada una tiene su rama, sus dos subtareas
-(frontend y backend) y su Pull Request aprobado hacia `develop`.
+Hemos implementado las 14 historias de usuario de los sprints IT-001 a IT-006,
+con un total de 64,5 horas-persona estimadas. Cada una tiene su rama, sus dos
+subtareas, frontend y backend, y su Pull Request aprobado hacia `develop`.
 
 | Sprint | Historia | Clave Jira | Rama | Prioridad | Horas | Responsable |
 |---|---|---|---|---|---|---|
@@ -23,85 +23,83 @@ Se han implementado las 14 historias de usuario de los sprints IT-001 a IT-006
 | IT-005 | US-013 Histórico de movimientos de una pieza | SCRUM-22 | `feature/SCRUM-22-us-013-historico-movimientos` | Could | 6,0 | Adolfo |
 | IT-006 | US-014 Duplicar una solicitud anterior | SCRUM-23 | `feature/SCRUM-23-us-014-duplicar-solicitud` | Could | 4,5 | Alfonso |
 
-Quedan fuera de esta entrega las historias US-015 (Could) y US-016 a US-018
-(Won't), que no estaban planificadas en ningún sprint.
+Quedan fuera de esta entrega la US-015, de prioridad Could, y las historias
+US-016 a US-018, de prioridad Won't. Ninguna de ellas estaba planificada en un
+sprint.
 
-Todas las historias Must y Should (US-001 a US-010) y las Could planificadas
-(US-011 a US-014) están integradas en `develop`.
+Todas las historias Must y Should, de la US-001 a la US-010, y las Could
+planificadas, de la US-011 a la US-014, están integradas en `develop`.
 
 ## 2. Tareas de gestión
 
-Se registraron como ramas propias las tareas de inicio de proyecto (SCRUM-25) y
-las de planning, review y retrospectiva de los seis sprints (SCRUM-24 y
-SCRUM-26 a SCRUM-42, excepto las claves de las historias). Cada acta está en
-`docs/actas/`, con el nombre `it-00X-sprint-planning.md`,
-`it-00X-sprint-review.md` o `it-00X-sprint-retrospective.md`.
+Las tareas de gestión tuvieron sus propias ramas. Son el inicio de proyecto,
+que es la SCRUM-25, y el planning, la review y la retrospectiva de los seis
+sprints, que van de la SCRUM-24 a la SCRUM-42. Cada acta está en `docs/actas/`
+con el nombre `it-00X-sprint-planning.md`, `it-00X-sprint-review.md` o
+`it-00X-sprint-retrospective.md`.
 
-## 3. Integración final en `main`
+## 3. Integración final en main
 
 Al terminar el sprint 6, `develop` contiene todas las historias y todas las
-actas. Se integró en `main` con un Pull Request (`base: main`,
-`compare: develop`), aprobado por otro integrante y fusionado con
-*Create a merge commit*, con el mensaje
-`Versión final del sprint: todos los requisitos integrados`.
+actas. La integramos en `main` con un Pull Request con base `main` y compare
+`develop`, aprobado por otro integrante y fusionado con *Create a merge commit*.
+El mensaje del commit fue `Versión final del sprint: todos los requisitos integrados`.
 
-Como se explica en [Incidencias](P3---Incidencias-y-lecciones-aprendidas), la
-reversión de la US-009 en `main` podía hacer que su código no llegara en esta
-integración, por lo que tras el merge se revisó el historial con
-`git log --graph --oneline --all` y el contenido de `main`.
+Como contamos en la página de incidencias, la reversión de la US-009 en `main`
+podía hacer que su código no llegara en esta integración. Por eso, después del
+merge revisamos el historial con `git log --graph --oneline --all` y el
+contenido de `main`.
 
 ## 4. Estado de Jira
 
-- Las historias y subtareas aparecen en DONE, con el tiempo registrado mediante
-  `#time` y el comentario de cada commit.
-- Las ramas, commits y Pull Requests aparecen en el panel de desarrollo de cada
-  incidencia gracias a GitHub for Jira.
-- Todos los sprints se han iniciado y ejecutado en GitHub, y se han dejado
-  **abiertos en Jira** de forma deliberada: al completar un sprint, Jira deja de
-  mostrarlo en el tablero, y queremos que sigan visibles con sus historias,
-  subtareas y tiempos (ver
-  [Planificación y cambios](P3---Planificación-y-cambios)).
+- Las historias y las subtareas aparecen en DONE, con el tiempo registrado
+  mediante `#time` y el comentario de cada commit.
+- Las ramas, los commits y los Pull Requests aparecen en el panel de desarrollo
+  de cada incidencia gracias a GitHub for Jira.
+- Iniciamos y ejecutamos todos los sprints en GitHub y los dejamos abiertos en
+  Jira de forma deliberada. Al completar un sprint, Jira deja de mostrarlo en el
+  tablero y queremos que sigan visibles con sus historias, subtareas y tiempos.
+  Lo explicamos también en la página de planificación.
 
 ## 5. Cumplimiento de la práctica
 
 | Requisito del enunciado | Cumplimiento |
 |---|---|
 | Cada requisito en una rama distinta | Sí, una rama por historia y por tarea de gestión |
-| Reparto entre los miembros | Sí, entre los tres perfiles técnicos; PO y SM en gestión |
-| Integración en `develop` y, al final, en `main` | Sí, con `--no-ff` mediante *Create a merge commit* |
+| Reparto entre los miembros | Sí, entre los tres perfiles técnicos, con el PO y el SM en gestión |
+| Integración en `develop` y, al final, en `main` | Sí, con `--no-ff` usando *Create a merge commit* |
 | Smart commits con tiempo, comentario y transición | Sí, un commit por subtarea |
-| Integración continua | Sí, compilación de `main` en el CI |
+| Integración continua | Sí, con la compilación de `main` en el CI |
 | Planificación de cada sprint trasladada a Jira | Sí, con sprints, historias y subtareas |
-| Opcional: ramas protegidas con PR aprobado | Sí, en `main` y `develop` |
+| Opcional: ramas protegidas con PR aprobado | Sí, en `main` y en `develop` |
 | Informe en la Wiki | Esta documentación |
 
 ## 6. Limitaciones y trabajo pendiente
 
-- **Conflictos en `src/app.js`:** toda la lógica está en un único fichero. Se
-  recomienda dividirlo en módulos antes de la siguiente práctica.
-- **Persistencia simulada:** los datos se guardan en `localStorage` del
-  navegador, sin servidor ni base de datos. Es suficiente para el prototipo,
-  pero no para un uso real.
-- **Planificación original:** los sprints se planificaron suponiendo que no se
-  implementaría código, y la ejecución se concentró en unas dos semanas, por lo
-  que las fechas reales no coinciden con las iteraciones de una semana.
-- **Historias sin implementar:** US-015 a US-018.
-- **Errores de proceso:** varios Pull Requests se dirigieron a `main` antes de
-  corregir el procedimiento (ver [Incidencias](P3---Incidencias-y-lecciones-aprendidas)).
+- Toda la lógica está en un único fichero, `src/app.js`, y eso nos dio
+  conflictos. Convendría dividirlo en módulos antes de la siguiente práctica.
+- Los datos se guardan en el `localStorage` del navegador, sin servidor ni base
+  de datos. Basta para el prototipo, pero no para un uso real.
+- Los sprints se planificaron suponiendo que no habría código y la ejecución se
+  concentró en unas dos semanas, así que las fechas reales no coinciden con las
+  iteraciones de una semana.
+- Las historias US-015 a US-018 no se han implementado.
+- Varios Pull Requests se dirigieron a `main` antes de que corrigiéramos el
+  procedimiento, como explicamos en la página de incidencias.
 
 ## 7. Conclusiones
 
-La práctica nos ha permitido comprobar en la práctica cómo se enlazan la gestión
-(Jira) y el desarrollo (Git y GitHub). Lo más útil fue ver cómo un mensaje de
-commit bien escrito actualiza el tiempo, el comentario y el estado de la tarea
-sin salir de la terminal, y cómo cada historia queda trazada desde su rama
-hasta su integración.
+Esta práctica nos ha servido para ver cómo se enlazan en la práctica la gestión
+en Jira y el desarrollo en Git y GitHub. Lo que más nos gustó fue comprobar que
+un mensaje de commit bien escrito actualiza el tiempo, el comentario y el estado
+de la tarea sin salir de la terminal, y que cada historia queda trazada desde su
+rama hasta su integración.
 
-Lo que más nos costó fue el trabajo en paralelo sobre un mismo fichero y el
-cuidado con la rama de destino de los Pull Requests. La protección de ramas
-mejoró la calidad de las integraciones porque obliga a una segunda revisión, pero
-no sustituye a comprobar uno mismo la base del PR.
+Lo que más nos costó fue trabajar en paralelo sobre un mismo fichero y no
+equivocarnos de rama de destino en los Pull Requests. La protección de ramas
+mejoró la calidad de las integraciones porque obliga a una segunda revisión,
+pero no sustituye a comprobar uno mismo la base del PR.
 
-Para próximas iteraciones adoptaríamos tres medidas: modularizar el código para
-reducir conflictos, traer `develop` a las ramas con más frecuencia y fijar
-`develop` como rama por defecto del repositorio.
+En próximas iteraciones tomaríamos tres medidas. Modularizaríamos el código para
+reducir conflictos, traeríamos `develop` a nuestras ramas con más frecuencia y
+fijaríamos `develop` como rama por defecto del repositorio.
