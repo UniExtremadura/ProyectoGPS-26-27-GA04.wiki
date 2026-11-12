@@ -67,7 +67,7 @@ retrospectiva el martes.
 
 ## 5. Índice de la documentación
 
-1. [Planificación y cambios](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/wiki/P3---Planificaci%C3%B3n-y-cambios)
-2. [Estrategia GitFlow](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/wiki/P3---Estrategia-GitFlow)
-3. [Incidencias y lecciones aprendidas](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/wiki/P3---Incidencias-y-lecciones-aprendidas)
-4. [Estado final y conclusiones](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/wiki/P3---Estado-final-y-conclusiones)
+1. [Planificación y cambios]
+2. [Estrategia GitFlow]
+3. [Incidencias y lecciones aprendidas]
+4. [Estado final y conclusiones]
