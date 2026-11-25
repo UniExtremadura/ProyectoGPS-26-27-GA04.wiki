@@ -61,6 +61,12 @@ contenido de `main`.
   tablero y queremos que sigan visibles con sus historias, subtareas y tiempos.
   Lo explicamos también en la página de planificación.
 
+### Informes de Jira
+
+Estos son los informes que genera Jira para nuestro proyecto SCRUM.
+![Imagen reporte Jira](https://github.com/user-attachments/assets/d17e6edb-fe20-448d-9832-35201e5deee0)
+![Imagen reporte Jira](https://github.com/user-attachments/assets/5412ad12-3bd8-49a7-8a8d-298daf9b2f83)
+
 ## 5. Cumplimiento de la práctica
 
 | Requisito del enunciado | Cumplimiento |
