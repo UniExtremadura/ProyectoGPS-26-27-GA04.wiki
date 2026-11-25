@@ -55,8 +55,8 @@ retrospectiva el martes.
   con `git merge --no-ff` y resolvíamos allí los conflictos antes de publicar.
 - La integración en `develop` se hizo con Pull Request, aprobado por otro
   compañero y fusionado con la opción *Create a merge commit*, que equivale a
-  `--no-ff`. Los commits de merge no llevan `#time` para no duplicar el tiempo
-  ya registrado en las subtareas.
+  `--no-ff`. La norma era no poner `#time` en los commits de merge, para no duplicar el
+  tiempo ya registrado en las subtareas, aunque en algunos casos se nos coló.
 - Las tareas de gestión también tuvieron su propia rama. El acta se subió al
   repositorio en `docs/actas/` y el segundo asistente a la reunión registró su
   tiempo directamente en Jira.
