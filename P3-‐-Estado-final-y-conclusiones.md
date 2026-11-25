@@ -65,6 +65,7 @@ contenido de `main`.
 
 Estos son los informes que genera Jira para nuestro proyecto SCRUM.
 ![Imagen reporte Jira](https://github.com/user-attachments/assets/d17e6edb-fe20-448d-9832-35201e5deee0)
+Las tareas que ponen "sin asignar" en realidad están asignadas a nuestro compañero Alfonso Canal Sánchez, pero por alguna razón no se ve reflejado en este informe
 ![Imagen reporte Jira](https://github.com/user-attachments/assets/5412ad12-3bd8-49a7-8a8d-298daf9b2f83)
 
 ## 5. Cumplimiento de la práctica
