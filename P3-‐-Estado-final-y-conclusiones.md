@@ -69,7 +69,7 @@ contenido de `main`.
 | Reparto entre los miembros | Sí, entre los tres perfiles técnicos, con el PO y el SM en gestión |
 | Integración en `develop` y, al final, en `main` | Sí, con `--no-ff` usando *Create a merge commit* |
 | Smart commits con tiempo, comentario y transición | Sí, un commit por subtarea |
-| Integración continua | Sí, con la compilación de `main` en el CI |
+| Integración continua | No cumplido, no hay un workflow de CI en el repositorio |
 | Planificación de cada sprint trasladada a Jira | Sí, con sprints, historias y subtareas |
 | Opcional: ramas protegidas con PR aprobado | Sí, en `main` y en `develop` |
 | Informe en la Wiki | Esta documentación |
@@ -86,6 +86,8 @@ contenido de `main`.
 - Las historias US-015 a US-018 no se han implementado.
 - Varios Pull Requests se dirigieron a `main` antes de que corrigiéramos el
   procedimiento, como explicamos en la página de incidencias.
+- No hemos configurado la integración continua. Habría que añadir un workflow
+  de GitHub Actions que compile o valide `main` en cada Pull Request.
 
 ## 7. Conclusiones
 
