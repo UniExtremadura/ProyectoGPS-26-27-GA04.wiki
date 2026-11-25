@@ -73,8 +73,9 @@ misma rama: primero Elena publicó su commit y solo entonces Alfonso hizo
 
 - Las horas que imputamos en Jira con `#time` corresponden al trabajo de cada
   subtarea.
-- Los commits de merge no llevan `#time`, para no duplicar el tiempo ya
-  registrado.
+- La norma era que los commits de merge no llevaran `#time`, para no duplicar el
+  tiempo ya registrado, aunque en algunos sí se incluyó, así que esas horas
+  pueden aparecer duplicadas en Jira.
 - Las fechas reales de los commits no coinciden con las iteraciones de una
   semana del plan original, porque toda la implementación se concentró en unas
   dos semanas.
