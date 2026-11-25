@@ -101,8 +101,8 @@ contamos en la página de incidencias. Si `develop` no ha cambiado, Git responde
    `SCRUM-XX #comment Requisito integrado en develop #done`, que cierra la
    historia en Jira.
 
-Los commits de merge no llevan `#time`, porque duplicarían el tiempo que ya
-registran las subtareas.
+La norma era no poner `#time` en los commits de merge, porque duplicaría el
+tiempo que ya registran las subtareas. En algunos merges se incluyó por error.
 
 ## 6. Protección de main y develop
 
@@ -146,4 +146,4 @@ comando.
 - Cada desarrollador hizo un único commit y push por subtarea.
 - Todos los merges se hicieron con `--no-ff`, usando *Create a merge commit*.
 - `main` y `develop` están protegidas y exigen un Pull Request aprobado.
-- La compilación de `main` está configurada en el CI.
+- No llegamos a configurar la compilación de `main` en un sistema de integración continua, así que esa comprobación queda pendiente.
