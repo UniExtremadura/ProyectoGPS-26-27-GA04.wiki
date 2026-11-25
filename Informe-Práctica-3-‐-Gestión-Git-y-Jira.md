@@ -38,7 +38,7 @@ retrospectiva el martes.
 | Smart commits de Jira | Registrar tiempo, comentario y transición desde el propio mensaje de commit |
 | Git en terminal | Control de versiones en local, con `git config merge.ff false` en todos los equipos |
 | Tecnología del producto | Aplicación web con HTML, CSS y JavaScript, con datos simulados en `localStorage` |
-| Integración continua | GitHub Actions, con la compilación de `main` configurada |
+| Integración continua | No llegamos a configurar un workflow de CI en el repositorio |
 | Protección de ramas | `main` y `develop` protegidas, de modo que todo merge exige un Pull Request aprobado por otro integrante |
 
 ## 4. Resumen del trabajo realizado
