@@ -60,7 +60,7 @@ En total, tengo **10 Pull Requests fusionadas** relacionadas con mis tareas, ade
 
 #### 4.1. Pull Requests en GitHub
 
-<img width="750" height="880" alt="image" src="https://github.com/user-attachments/assets/9b7719ef-3a72-4160-add5-6c1bccd217e0" />
+<img width="750" height="1000" alt="image" src="https://github.com/user-attachments/assets/9b7719ef-3a72-4160-add5-6c1bccd217e0" />
 
 *Figura 1. Pull Requests creadas por mi usuario `Tortu0`, mostrando las integraciones realizadas y su estado.*
 
