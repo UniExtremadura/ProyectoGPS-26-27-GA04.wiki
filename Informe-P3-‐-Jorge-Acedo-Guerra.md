@@ -35,9 +35,9 @@ Además de participar en las reuniones, me encargué de realizar los commits de 
 
 | Sprint | Acta subida | Pull Request |
 |---|---|---|
-| IT-001 | Retrospective | [[#13](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/13)](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/13) |
-| IT-002 | Review y Retrospective | [[#20](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/20)](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/20) · [[#21](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/21)](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/21) |
-| IT-003 | Retrospective | [[#26](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/26)](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/26) |
+| IT-001 | Retrospective | [[#13](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/13)] |
+| IT-002 | Review y Retrospective | [[#20](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/20)] · [[#21](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/21)] |
+| IT-003 | Retrospective | [[#26](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/26)] |
 | IT-004 | Review y Retrospective | [[#33](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/33)] · [[#34](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/34)] |
 | IT-005 | Retrospective | [[#40](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/40)] |
 | IT-006 | Review y Retrospective | [[#44](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/44)] · [[#45](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/45)] |
