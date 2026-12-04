@@ -1,166 +1,197 @@
-<html>
-<body>
-<!--StartFragment--><h1 dir="ltr">Práctica 5 · Monitorización con Grafana Cloud</h1>
+# Práctica 5 · Monitorización con Grafana Cloud
 
-<blockquote dir="ltr">
-<p dir="ltr">Proyecto <strong>Centinela</strong> · Grupo GA04 · Gestión de Proyectos Software</p>
+> Proyecto **Centinela** · Grupo GA04 · Gestión de Proyectos Software
+>
+> **Dashboard público:** https://dreamynarwhal2201.grafana.net/public-dashboards/75b52131e97d4ee092804fcdf0893661
 
-<p dir="ltr"><strong>Dashboard público:</strong> <a href="https://dreamynarwhal2201.grafana.net/public-dashboards/75b52131e97d4ee092804fcdf0893661">https://dreamynarwhal2201.grafana.net/public-dashboards/75b52131e97d4ee092804fcdf0893661</a></p>
+## 1. Objetivo y enfoque
 
-</blockquote>
+El objetivo de la práctica es monitorizar el proyecto en ejecución con Grafana Cloud: conectar el proyecto a la nube, visualizar la evolución de su estado en un dashboard con al menos cuatro visualizaciones, generar tráfico para que muestre actividad real y publicar el dashboard con una URL pública.
 
-<h2 dir="ltr">1. Objetivo y enfoque</h2>
+**Decisión de enfoque.** Centinela es una aplicación **solo de frontend** (HTML, CSS y JavaScript; los datos se guardan en `localStorage`) y se ejecuta en local. No tiene backend ni microservicios, por lo que no tiene sentido el agente OpenTelemetry de Java ni las métricas de servidor que menciona la guía. En su lugar usamos **Grafana Faro**, la librería de observabilidad para frontend, que mide la actividad directamente desde el navegador.
 
-<p dir="ltr">El objetivo de la práctica es monitorizar el proyecto en ejecución con Grafana Cloud: conectar el proyecto a la nube, visualizar la evolución de su estado en un dashboard con al menos cuatro visualizaciones, generar tráfico para que muestre actividad real y publicar el dashboard con una URL pública.</p>
+El resultado es un dashboard de **10 paneles** que se actualiza cada 10 segundos y que muestra visitas, flujo de solicitudes, operaciones rechazadas, errores de JavaScript y tiempos de carga.
 
-<p dir="ltr"><strong>Decisión de enfoque.</strong> Centinela es una aplicación <strong>solo de frontend</strong> (HTML, CSS y JavaScript; los datos se guardan en <code dir="ltr">localStorage</code>) y se ejecuta en local. No tiene backend ni microservicios, por lo que no tiene sentido el agente OpenTelemetry de Java ni las métricas de servidor que menciona la guía. En su lugar usamos <strong>Grafana Faro</strong>, la librería de observabilidad para frontend, que mide la actividad directamente desde el navegador.</p>
+## 2. Arquitectura
 
-<p dir="ltr">El resultado es un dashboard de <strong>10 paneles</strong> que se actualiza cada 10 segundos y que muestra visitas, flujo de solicitudes, operaciones rechazadas, errores de JavaScript y tiempos de carga.</p>
+```mermaid
+flowchart LR
+    A["Navegador<br/>Centinela + faro.js"] -->|"eventos, errores, rendimiento web"| B["Colector de Faro<br/>(Grafana Cloud)"]
+    B --> C[("Loki<br/>logs")]
+    C --> D["Dashboard<br/>10 paneles LogQL"]
+    D --> E["URL pública<br/>(Share externally)"]
+    G["generar-trafico.mjs<br/>(Playwright)"] -.->|"uso simulado"| A
+```
 
-<h2 dir="ltr">2. Arquitectura</h2>
+| Elemento | Detalle |
+|---|---|
+| Stack de Grafana Cloud | `dreamynarwhal2201` (plan gratuito, región Francia: AWS `eu-west-3`) |
+| Aplicación en Frontend Observability | `centinela-frontend` (entorno `practica`) |
+| Origen de datos de los paneles | Loki (`grafanacloud-dreamynarwhal2201-logs`) |
+| SDK de Faro | `@grafana/faro-web-sdk` 2.14.0, cargado desde jsDelivr |
 
-<div dir="ltr" role="img" aria-label="Diagrama de Mermaid" tabindex="0"><svg id="mermaid-r1i0-r1-52989cbf7c402301" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 1458.495361328125px;" viewBox="0 0 1458.495361328125 89.87802124023438" aria-roledescription="flowchart-v2"><style>#mermaid-r1i0-r1-52989cbf7c402301 { font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Kohinoor Devanagari", "Kohinoor Bangla", "Kohinoor Telugu", "Tamil Sangam MN", "Kohinoor Gujarati", "Malayalam Sangam MN", "Nirmala UI", "Noto Sans Devanagari UI", "Noto Sans Devanagari", "Noto Sans Bengali UI", "Noto Sans Bengali", "Noto Sans Telugu UI", "Noto Sans Telugu", "Noto Sans Tamil UI", "Noto Sans Tamil", "Noto Sans Gujarati UI", "Noto Sans Gujarati", "Noto Sans Kannada UI", "Noto Sans Kannada", "Noto Sans Malayalam UI", "Noto Sans Malayalam", Thonburi, "Leelawadee UI", "Noto Sans Thai UI", "Noto Sans Thai", Kefa, Ebrima, "Noto Sans Ethiopic", "Abyssinica SIL", sans-serif, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif; font-size: 16px; fill: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-animation-slow { stroke-dashoffset: 900; animation: 50s linear 0s infinite normal none running dash; stroke-linecap: round; stroke-dasharray: 9, 5 !important; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-animation-fast { stroke-dashoffset: 900; animation: 20s linear 0s infinite normal none running dash; stroke-linecap: round; stroke-dasharray: 9, 5 !important; }
-#mermaid-r1i0-r1-52989cbf7c402301 .error-icon { fill: rgb(204, 120, 92); }
-#mermaid-r1i0-r1-52989cbf7c402301 .error-text { fill: rgb(51, 135, 163); stroke: rgb(51, 135, 163); }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-thickness-normal { stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-thickness-thick { stroke-width: 3.5px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-pattern-solid { stroke-dasharray: 0; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-thickness-invisible { stroke-width: 0; fill: none; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-pattern-dashed { stroke-dasharray: 3; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edge-pattern-dotted { stroke-dasharray: 2; }
-#mermaid-r1i0-r1-52989cbf7c402301 .marker { fill: rgb(161, 161, 161); stroke: rgb(161, 161, 161); }
-#mermaid-r1i0-r1-52989cbf7c402301 .marker.cross { stroke: rgb(161, 161, 161); }
-#mermaid-r1i0-r1-52989cbf7c402301 svg { font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Kohinoor Devanagari", "Kohinoor Bangla", "Kohinoor Telugu", "Tamil Sangam MN", "Kohinoor Gujarati", "Malayalam Sangam MN", "Nirmala UI", "Noto Sans Devanagari UI", "Noto Sans Devanagari", "Noto Sans Bengali UI", "Noto Sans Bengali", "Noto Sans Telugu UI", "Noto Sans Telugu", "Noto Sans Tamil UI", "Noto Sans Tamil", "Noto Sans Gujarati UI", "Noto Sans Gujarati", "Noto Sans Kannada UI", "Noto Sans Kannada", "Noto Sans Malayalam UI", "Noto Sans Malayalam", Thonburi, "Leelawadee UI", "Noto Sans Thai UI", "Noto Sans Thai", Kefa, Ebrima, "Noto Sans Ethiopic", "Abyssinica SIL", sans-serif, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif; font-size: 16px; }
-#mermaid-r1i0-r1-52989cbf7c402301 p { margin: 0px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .label { font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Kohinoor Devanagari", "Kohinoor Bangla", "Kohinoor Telugu", "Tamil Sangam MN", "Kohinoor Gujarati", "Malayalam Sangam MN", "Nirmala UI", "Noto Sans Devanagari UI", "Noto Sans Devanagari", "Noto Sans Bengali UI", "Noto Sans Bengali", "Noto Sans Telugu UI", "Noto Sans Telugu", "Noto Sans Tamil UI", "Noto Sans Tamil", "Noto Sans Gujarati UI", "Noto Sans Gujarati", "Noto Sans Kannada UI", "Noto Sans Kannada", "Noto Sans Malayalam UI", "Noto Sans Malayalam", Thonburi, "Leelawadee UI", "Noto Sans Thai UI", "Noto Sans Thai", Kefa, Ebrima, "Noto Sans Ethiopic", "Abyssinica SIL", sans-serif, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif; color: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster-label text { fill: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster-label span { color: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster-label span p { background-color: transparent; }
-#mermaid-r1i0-r1-52989cbf7c402301 .label text, #mermaid-r1i0-r1-52989cbf7c402301 span { fill: rgb(229, 229, 229); color: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .node rect, #mermaid-r1i0-r1-52989cbf7c402301 .node circle, #mermaid-r1i0-r1-52989cbf7c402301 .node ellipse, #mermaid-r1i0-r1-52989cbf7c402301 .node polygon, #mermaid-r1i0-r1-52989cbf7c402301 .node path { fill: transparent; stroke: rgb(161, 161, 161); stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .rough-node .label text, #mermaid-r1i0-r1-52989cbf7c402301 .node .label text, #mermaid-r1i0-r1-52989cbf7c402301 .image-shape .label, #mermaid-r1i0-r1-52989cbf7c402301 .icon-shape .label { text-anchor: middle; }
-#mermaid-r1i0-r1-52989cbf7c402301 .node .katex path { fill: rgb(0, 0, 0); stroke: rgb(0, 0, 0); stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .rough-node .label, #mermaid-r1i0-r1-52989cbf7c402301 .node .label, #mermaid-r1i0-r1-52989cbf7c402301 .image-shape .label, #mermaid-r1i0-r1-52989cbf7c402301 .icon-shape .label { text-align: center; }
-#mermaid-r1i0-r1-52989cbf7c402301 .node.clickable { cursor: pointer; }
-#mermaid-r1i0-r1-52989cbf7c402301 .root .anchor path { stroke-width: 0; stroke: rgb(161, 161, 161); fill: rgb(161, 161, 161) !important; }
-#mermaid-r1i0-r1-52989cbf7c402301 .arrowheadPath { fill: rgb(11, 11, 11); }
-#mermaid-r1i0-r1-52989cbf7c402301 .edgePaths .path { stroke: rgb(161, 161, 161); stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .flowchart-link { stroke: rgb(161, 161, 161); fill: none; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edgeLabel { background-color: transparent; text-align: center; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edgeLabel p { background-color: transparent; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edgeLabel rect { opacity: 0.5; background-color: transparent; fill: transparent; }
-#mermaid-r1i0-r1-52989cbf7c402301 .labelBkg { background-color: rgba(0, 0, 0, 0.5); }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster rect { fill: rgb(31, 31, 31); stroke: rgb(161, 161, 161); stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster text { fill: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .cluster span { color: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 .node .collapsed-indicator { fill: rgb(161, 161, 161); stroke: none; opacity: 0.6; }
-#mermaid-r1i0-r1-52989cbf7c402301 .node .collapsed-separator { stroke: rgb(161, 161, 161); stroke-width: 0.75px; }
-#mermaid-r1i0-r1-52989cbf7c402301 div.mermaidTooltip { position: absolute; text-align: center; max-width: 200px; padding: 2px; font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Kohinoor Devanagari", "Kohinoor Bangla", "Kohinoor Telugu", "Tamil Sangam MN", "Kohinoor Gujarati", "Malayalam Sangam MN", "Nirmala UI", "Noto Sans Devanagari UI", "Noto Sans Devanagari", "Noto Sans Bengali UI", "Noto Sans Bengali", "Noto Sans Telugu UI", "Noto Sans Telugu", "Noto Sans Tamil UI", "Noto Sans Tamil", "Noto Sans Gujarati UI", "Noto Sans Gujarati", "Noto Sans Kannada UI", "Noto Sans Kannada", "Noto Sans Malayalam UI", "Noto Sans Malayalam", Thonburi, "Leelawadee UI", "Noto Sans Thai UI", "Noto Sans Thai", Kefa, Ebrima, "Noto Sans Ethiopic", "Abyssinica SIL", sans-serif, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif; font-size: 12px; background: rgb(204, 120, 92); border: 1px solid rgb(138, 115, 107); border-radius: 2px; pointer-events: none; z-index: 100; }
-#mermaid-r1i0-r1-52989cbf7c402301 .flowchartTitleText { text-anchor: middle; font-size: 18px; fill: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 rect.text { fill: none; stroke-width: 0; }
-#mermaid-r1i0-r1-52989cbf7c402301 .icon-shape, #mermaid-r1i0-r1-52989cbf7c402301 .image-shape { background-color: transparent; text-align: center; }
-#mermaid-r1i0-r1-52989cbf7c402301 .icon-shape p, #mermaid-r1i0-r1-52989cbf7c402301 .image-shape p { background-color: transparent; padding: 2px; }
-#mermaid-r1i0-r1-52989cbf7c402301 .icon-shape .label rect, #mermaid-r1i0-r1-52989cbf7c402301 .image-shape .label rect { opacity: 0.5; background-color: transparent; fill: transparent; }
-#mermaid-r1i0-r1-52989cbf7c402301 .label-icon { display: inline-block; height: 1em; overflow: visible; vertical-align: -0.125em; }
-#mermaid-r1i0-r1-52989cbf7c402301 .node .label-icon path { fill: currentcolor; stroke: revert; stroke-width: revert; }
-#mermaid-r1i0-r1-52989cbf7c402301 .node .neo-node { stroke: rgb(161, 161, 161); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node rect, #mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].cluster rect, #mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node polygon { stroke: url("#mermaid-r1i0-r1-52989cbf7c402301-gradient"); filter: drop-shadow(rgb(185, 185, 185) 1px 2px 2px); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].swimlane.cluster rect { filter: none; }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node path { stroke: url("#mermaid-r1i0-r1-52989cbf7c402301-gradient"); stroke-width: 1px; }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node .outer-path { filter: drop-shadow(rgb(185, 185, 185) 1px 2px 2px); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node .neo-line path { stroke: rgb(161, 161, 161); filter: none; }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node circle { stroke: url("#mermaid-r1i0-r1-52989cbf7c402301-gradient"); filter: drop-shadow(rgb(185, 185, 185) 1px 2px 2px); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].node circle .state-start { fill: rgb(0, 0, 0); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].icon-shape .icon { fill: url("#mermaid-r1i0-r1-52989cbf7c402301-gradient"); filter: drop-shadow(rgb(185, 185, 185) 1px 2px 2px); }
-#mermaid-r1i0-r1-52989cbf7c402301 [data-look="neo"].icon-shape .icon-neo path { stroke: url("#mermaid-r1i0-r1-52989cbf7c402301-gradient"); filter: drop-shadow(rgb(185, 185, 185) 1px 2px 2px); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label text[style*="fill"] tspan, #mermaid-r1i0-r1-52989cbf7c402301 .cluster-label text[style*="fill"] tspan { fill: inherit !important; }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit0, #mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight0 { fill: rgb(149, 149, 149); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit0, #mermaid-r1i0-r1-52989cbf7c402301 .arrow0, #mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight0 { stroke: rgb(149, 149, 149); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label0 { fill: rgba(255, 255, 255, 0.05); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label0 { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight1 { fill: rgb(51, 140, 237); stroke: rgb(51, 140, 237); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label1 { fill: rgb(26, 37, 49); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label1 { fill: rgb(106, 171, 241); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight2 { fill: rgb(231, 102, 36); stroke: rgb(231, 102, 36); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label2 { fill: rgb(47, 33, 26); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label2 { fill: rgb(241, 138, 89); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight3 { fill: rgb(0, 168, 136); stroke: rgb(0, 168, 136); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label3 { fill: rgb(22, 41, 37); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label3 { fill: rgb(43, 198, 165); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight4 { fill: rgb(210, 142, 5); stroke: rgb(210, 142, 5); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label4 { fill: rgb(43, 37, 25); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label4 { fill: rgb(228, 156, 6); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight5 { fill: rgb(226, 77, 139); stroke: rgb(226, 77, 139); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label5 { fill: rgb(47, 30, 37); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label5 { fill: rgb(238, 127, 172); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight6 { fill: rgb(10, 172, 35); stroke: rgb(10, 172, 35); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label6 { fill: rgb(24, 41, 26); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label6 { fill: rgb(83, 197, 86); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight7 { fill: rgb(152, 135, 239); stroke: rgb(152, 135, 239); }
-#mermaid-r1i0-r1-52989cbf7c402301 .label7 { fill: rgb(36, 33, 50); }
-#mermaid-r1i0-r1-52989cbf7c402301 .branch-label7 { fill: rgb(168, 154, 240); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-merge, #mermaid-r1i0-r1-52989cbf7c402301 .commit-reverse, #mermaid-r1i0-r1-52989cbf7c402301 .commit-highlight-inner { fill: rgb(45, 45, 45); stroke: rgb(45, 45, 45); }
-#mermaid-r1i0-r1-52989cbf7c402301 .commit-cherry-pick[fill], #mermaid-r1i0-r1-52989cbf7c402301 .commit-cherry-pick[stroke] { fill: rgb(45, 45, 45); stroke: rgb(45, 45, 45); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section--1 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section--1 path, #mermaid-r1i0-r1-52989cbf7c402301 .section--1 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section--1 polygon { fill: rgb(26, 37, 49); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section--1 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section--1 .label-container { stroke: rgb(51, 140, 237); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section--1 text { fill: rgb(106, 171, 241); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-0 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-0 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-0 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-0 polygon { fill: rgb(47, 33, 26); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-0 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-0 .label-container { stroke: rgb(231, 102, 36); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-0 text { fill: rgb(241, 138, 89); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-1 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-1 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-1 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-1 polygon { fill: rgb(22, 41, 37); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-1 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-1 .label-container { stroke: rgb(0, 168, 136); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-1 text { fill: rgb(43, 198, 165); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-2 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-2 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-2 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-2 polygon { fill: rgb(43, 37, 25); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-2 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-2 .label-container { stroke: rgb(210, 142, 5); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-2 text { fill: rgb(228, 156, 6); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-3 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-3 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-3 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-3 polygon { fill: rgb(47, 30, 37); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-3 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-3 .label-container { stroke: rgb(226, 77, 139); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-3 text { fill: rgb(238, 127, 172); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-4 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-4 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-4 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-4 polygon { fill: rgb(24, 41, 26); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-4 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-4 .label-container { stroke: rgb(10, 172, 35); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-4 text { fill: rgb(83, 197, 86); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-5 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-5 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-5 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-5 polygon { fill: rgb(36, 33, 50); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-5 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-5 .label-container { stroke: rgb(152, 135, 239); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-5 text { fill: rgb(168, 154, 240); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-6 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-6 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-6 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-6 polygon { fill: rgb(48, 29, 29); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-6 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-6 .label-container { stroke: rgb(235, 98, 99); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-6 text { fill: rgb(241, 119, 120); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-7 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-7 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-7 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-7 polygon { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-7 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-7 .label-container { stroke: rgb(94, 94, 94); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-7 text { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-8 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-8 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-8 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-8 polygon { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-8 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-8 .label-container { stroke: rgb(94, 94, 94); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-8 text { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-9 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-9 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-9 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-9 polygon { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-9 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-9 .label-container { stroke: rgb(94, 94, 94); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-9 text { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-10 rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-10 path, #mermaid-r1i0-r1-52989cbf7c402301 .section-10 circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-10 polygon { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-10 .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-10 .label-container { stroke: rgb(94, 94, 94); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-10 text { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-root rect, #mermaid-r1i0-r1-52989cbf7c402301 .section-root path, #mermaid-r1i0-r1-52989cbf7c402301 .section-root circle, #mermaid-r1i0-r1-52989cbf7c402301 .section-root polygon { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-root .node-bkg, #mermaid-r1i0-r1-52989cbf7c402301 .section-root .label-container { stroke: rgb(149, 149, 149); }
-#mermaid-r1i0-r1-52989cbf7c402301 .section-root text { fill: rgba(255, 255, 255, 0.57); }
-#mermaid-r1i0-r1-52989cbf7c402301 .items .node rect { fill: rgb(31, 31, 31); }
-#mermaid-r1i0-r1-52989cbf7c402301 .critText0, #mermaid-r1i0-r1-52989cbf7c402301 .critText1, #mermaid-r1i0-r1-52989cbf7c402301 .critText2, #mermaid-r1i0-r1-52989cbf7c402301 .critText3 { fill: rgb(255, 255, 255); }
-#mermaid-r1i0-r1-52989cbf7c402301 text.journey-section { fill: rgb(229, 229, 229); }
-#mermaid-r1i0-r1-52989cbf7c402301 rect.treemapSection { fill-opacity: 0.3; }
-#mermaid-r1i0-r1-52989cbf7c402301 .edgeLabels .edgeLabel .label rect { fill: rgb(31, 31, 31); opacity: 1; }
-#mermaid-r1i0-r1-52989cbf7c402301 text[fill="#444444"] { fill: rgb(229, 229, 229); stroke: rgb(31, 31, 31); stroke-width: 3px; paint-order: stroke; }
-#mermaid-r1i0-r1-52989cbf7c402301 line[stroke="#444444"], #mermaid-r1i0-r1-52989cbf7c402301 path[stroke="#444444"][marker-end], #mermaid-r1i0-r1-52989cbf7c402301 path[stroke="#444444"][marker-start], #mermaid-r1i0-r1-52989cbf7c402301 rect[stroke="#444444"] { stroke: rgb(161, 161, 161); }
-#mermaid-r1i0-r1-52989cbf7c402301 .block .node .cluster, #mermaid-r1i0-r1-52989cbf7c402301 .statediagram-state rect.divider { stroke: rgb(161, 161, 161); }
-#mermaid-r1i0-r1-52989cbf7c402301 .mindmap-node .label { transform: translate(-50%, -50%); transform-box: fill-box; }
-#mermaid-r1i0-r1-52989cbf7c402301 :root { --mermaid-font-family: system-ui,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","PingFang TC","Hiragino Sans","Apple SD Gothic Neo","Kohinoor Devanagari","Kohinoor Bangla","Kohinoor Telugu","Tamil Sangam MN","Kohinoor Gujarati","Malayalam Sangam MN","Nirmala UI","Noto Sans Devanagari UI","Noto Sans Devanagari","Noto Sans Bengali UI","Noto Sans Bengali","Noto Sans Telugu UI","Noto Sans Telugu","Noto Sans Tamil UI","Noto Sans Tamil","Noto Sans Gujarati UI","Noto Sans Gujarati","Noto Sans Kannada UI","Noto Sans Kannada","Noto Sans Malayalam UI","Noto Sans Malayalam",Thonburi,"Leelawadee UI","Noto Sans Thai UI","Noto Sans Thai",Kefa,Ebrima,"Noto Sans Ethiopic","Abyssinica SIL",sans-serif,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","PingFang TC","Hiragino Sans","Apple SD Gothic Neo",sans-serif; }</style><g><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M537.72,44.939L552.227,44.939C566.733,44.939,595.745,44.939,624.091,44.939C652.437,44.939,680.116,44.939,693.956,44.939L707.795,44.939" id="mermaid-r1i0-r1-52989cbf7c402301-L_A_B_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6NTM3LjcyMDMwNjM5NjQ4NDQsInkiOjQ0LjkzOTAxMDYyMDExNzE5fSx7IngiOjYyNC43NTc4MDQ4NzA2MDU1LCJ5Ijo0NC45MzkwMTA2MjAxMTcxOX0seyJ4Ijo3MTEuNzk1MzAzMzQ0NzI2NiwieSI6NDQuOTM5MDEwNjIwMTE3MTl9XQ==" data-look="classic" marker-end="url(#mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd)"></path><path d="M888.197,44.939L892.364,44.939C896.53,44.939,904.864,44.939,912.53,44.939C920.197,44.939,927.197,44.939,930.697,44.939L934.197,44.939" id="mermaid-r1i0-r1-52989cbf7c402301-L_B_C_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6ODg4LjE5Njg2ODg5NjQ4NDQsInkiOjQ0LjkzOTAxMDYyMDExNzE5fSx7IngiOjkxMy4xOTY4Njg4OTY0ODQ0LCJ5Ijo0NC45MzkwMTA2MjAxMTcxOX0seyJ4Ijo5MzguMTk2ODY4ODk2NDg0NCwieSI6NDQuOTM5MDEwNjIwMTE3MTl9XQ==" data-look="classic" marker-end="url(#mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd)"></path><path d="M982.659,44.939L986.826,44.939C990.993,44.939,999.326,44.939,1006.993,44.939C1014.659,44.939,1021.659,44.939,1025.159,44.939L1028.659,44.939" id="mermaid-r1i0-r1-52989cbf7c402301-L_C_D_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6OTgyLjY1OTM3MDQyMjM2MzMsInkiOjQ0LjkzOTAxMDYyMDExNzE5fSx7IngiOjEwMDcuNjU5MzcwNDIyMzYzMywieSI6NDQuOTM5MDEwNjIwMTE3MTl9LHsieCI6MTAzMi42NTkzNzA0MjIzNjMzLCJ5Ijo0NC45MzkwMTA2MjAxMTcxOX1d" data-look="classic" marker-end="url(#mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd)"></path><path d="M1219.07,44.939L1223.237,44.939C1227.404,44.939,1235.737,44.939,1243.404,44.939C1251.07,44.939,1258.07,44.939,1261.57,44.939L1265.07,44.939" id="mermaid-r1i0-r1-52989cbf7c402301-L_D_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTIxOS4wNzAzMDQ4NzA2MDU1LCJ5Ijo0NC45MzkwMTA2MjAxMTcxOX0seyJ4IjoxMjQ0LjA3MDMwNDg3MDYwNTUsInkiOjQ0LjkzOTAxMDYyMDExNzE5fSx7IngiOjEyNjkuMDcwMzA0ODcwNjA1NSwieSI6NDQuOTM5MDEwNjIwMTE3MTl9XQ==" data-look="classic" marker-end="url(#mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd)"></path><path d="M201.563,44.939L213.908,44.939C226.253,44.939,250.944,44.939,274.968,44.939C298.993,44.939,322.35,44.939,334.029,44.939L345.708,44.939" id="mermaid-r1i0-r1-52989cbf7c402301-L_G_A_0" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_G_A_0" data-points="W3sieCI6MjAxLjU2MjUsInkiOjQ0LjkzOTAxMDYyMDExNzE5fSx7IngiOjI3NS42MzUxNTQ3MjQxMjExLCJ5Ijo0NC45MzkwMTA2MjAxMTcxOX0seyJ4IjozNDkuNzA3ODA5NDQ4MjQyMiwieSI6NDQuOTM5MDEwNjIwMTE3MTl9XQ==" data-look="classic" marker-end="url(#mermaid-r1i0-r1-52989cbf7c402301_flowchart-v2-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(624.7578048706055, 44.93901062011719)"><g class="label" data-id="L_A_B_0" transform="translate(-0.09375, -17.999998450279236)"><g><rect class="background" style="" x="-61.94375228881836" y="-3.600000023841858" width="124.07500457763672" height="43.19999694824219"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">eventos,</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> errores,</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">rendimiento</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> web</tspan></tspan></text></g></g></g><g class="edgeLabel"><g class="label" data-id="L_B_C_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_C_D_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel"><g class="label" data-id="L_D_E_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"></tspan></text></g></g><g><rect class="background" style="stroke: none"></rect></g><g class="edgeLabel" transform="translate(275.6351547241211, 44.93901062011719)"><g class="label" data-id="L_G_A_0" transform="translate(-0.1101531982421875, -9.200000166893005)"><g><rect class="background" style="" x="-48.962501525878906" y="-3.600000023841858" width="98.14530944824219" height="25.600000381469727"></rect><text y="-10.1" text-anchor="middle" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">uso</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> simulado</tspan></tspan></text></g></g></g></g><g class="nodes"><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-A-0" data-look="classic" transform="translate(443.7140579223633, 44.93901062011719)"><rect class="basic label-container" style="" x="-94.0062484741211" y="-34.599998474121094" width="188.0124969482422" height="69.19999694824219"></rect><g class="label" style="" transform="translate(0, -19.599998474121094)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Navegador</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Centinela</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> +</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> faro.js</tspan></tspan></text></g></g></g><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-B-1" data-look="classic" transform="translate(799.9960861206055, 44.93901062011719)"><rect class="basic label-container" style="" x="-88.2007827758789" y="-34.599998474121094" width="176.4015655517578" height="69.19999694824219"></rect><g class="label" style="" transform="translate(0, -19.599998474121094)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Colector</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> de</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Faro</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(Grafana</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Cloud)</tspan></tspan></text></g></g></g><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-C-3" data-look="classic" transform="translate(960.4281196594238, 44.93901062011719)"><path d="M0,6.559341995812921 a22.231249809265137,6.559341995812921 0,0,0 44.46249961853027,0 a22.231249809265137,6.559341995812921 0,0,0 -44.46249961853027,0 l0,60.75933894405511 a22.231249809265137,6.559341995812921 0,0,0 44.46249961853027,0 l0,-60.75933894405511" class="basic label-container outer-path" style="" transform="translate(-22.231249809265137, -36.93901146784047)"></path><g class="label" style="" transform="translate(0, -7.999998450279236)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Loki</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">logs</tspan></tspan></text></g></g></g><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-D-5" data-look="classic" transform="translate(1125.8648376464844, 44.93901062011719)"><rect class="basic label-container" style="" x="-93.20547103881836" y="-34.599998474121094" width="186.41094207763672" height="69.19999694824219"></rect><g class="label" style="" transform="translate(0, -19.599998474121094)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Dashboard</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">10</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> paneles</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> LogQL</tspan></tspan></text></g></g></g><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-E-7" data-look="classic" transform="translate(1359.7828063964844, 44.93901062011719)"><rect class="basic label-container" style="" x="-90.7125015258789" y="-34.599998474121094" width="181.4250030517578" height="69.19999694824219"></rect><g class="label" style="" transform="translate(0, -19.599998474121094)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">URL</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> pública</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(Share</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> externally)</tspan></tspan></text></g></g></g><g class="node default" id="mermaid-r1i0-r1-52989cbf7c402301-flowchart-G-8" data-look="classic" transform="translate(104.78125, 44.93901062011719)"><rect class="basic label-container" style="" x="-96.78125" y="-34.599998474121094" width="193.5625" height="69.19999694824219"></rect><g class="label" style="" transform="translate(0, -19.599998474121094)"><rect></rect><g><rect class="background" style="stroke: none"></rect><text y="-10.1" style=""><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">generar-trafico.mjs</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">(Playwright)</tspan></tspan></text></g></g></g></g></g></g><defs><filter id="mermaid-r1i0-r1-52989cbf7c402301-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mermaid-r1i0-r1-52989cbf7c402301-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mermaid-r1i0-r1-52989cbf7c402301-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#A1A1A1" stop-opacity="1"></stop><stop offset="100%" stop-color="#A1A1A1" stop-opacity="1"></stop></linearGradient></svg></div>
+## 3. Paso a paso
 
-<div dir="ltr">
-Elemento | Detalle
--- | --
-Stack de Grafana Cloud | dreamynarwhal2201 (plan gratuito, región Francia: AWS eu-west-3)
-Aplicación en Frontend Observability | centinela-frontend (entorno practica)
-Origen de datos de los paneles | Loki (grafanacloud-dreamynarwhal2201-logs)
-SDK de Faro | @grafana/faro-web-sdk 2.14.0, cargado desde jsDelivr
+### 3.1 Cuenta y stack en Grafana Cloud
+1. Registro en https://grafana.com con el plan gratuito. Al registrarse, Grafana crea automáticamente un stack con un nombre por defecto.
+2. Se comprobó el stack en *My Account* y se usó tal cual.
+3. Se invitó al resto del grupo desde *Administration → Users and access → Users → Invite user* con rol Administrador.
 
-</div><!--EndFragment-->
-</body>
-</html>
+### 3.2 Aplicación en Frontend Observability
+1. En el stack: *Frontend Observability → Create new*.
+2. Nombre: `centinela-frontend`.
+3. **CORS Allowed Origins:** `http://localhost:*` y `http://127.0.0.1:*`. Faro solo acepta datos de los orígenes permitidos, por eso la web debe servirse por `http://localhost` y no abriendo los HTML con doble clic (`file://`).
+4. En *Web SDK Configuration* se copia la URL del colector, que se usa en `faro.js`. No es un secreto: va dentro del código del frontend y queda protegida por la lista de orígenes.
+
+### 3.3 Instrumentación del código
+Se añadieron cambios en `src/`, sin tocar `app.js`:
+
+- **`src/faro.js` (nuevo):** carga el SDK de Faro (versión fijada a 2.14.0), lo inicializa con la URL del colector y registra los eventos de negocio.
+- **Las 6 páginas HTML** (`index`, `catalogo`, `solicitar`, `mis-solicitudes`, `almacen`, `historico`): una línea nueva en el `<head>`, `<script src="faro.js"></script>`.
+
+`faro.js` envuelve las funciones de `app.js` (`crearSolicitud`, `aceptarSolicitud`…) desde fuera, de modo que no hay que modificar la lógica de la aplicación y se evitan conflictos de merge.
+
+Faro envía automáticamente sesiones, errores de JavaScript y rendimiento web (Core Web Vitals). Además, `faro.js` registra estos **eventos propios**:
+
+| Evento | Cuándo se envía |
+|---|---|
+| `pagina_vista` | Cada carga de página (atributo `pagina`) |
+| `solicitud_creada` | Se crea una solicitud (pieza, cantidad, id) |
+| `solicitud_aceptada`, `solicitud_rechazada`, `solicitud_entregada`, `solicitud_cancelada` | Cambios de estado de una solicitud |
+| `pieza_creada`, `stock_ajustado` | Operaciones de almacén |
+| `operacion_rechazada` | Una operación falla (validación, stock insuficiente, estado no permitido) |
+
+No se envía el nombre de usuario ni otros datos personales.
+
+**Deduplicación.** Por defecto Faro descarta un evento idéntico al anterior. Eso hacía que dos rechazos seguidos o dos recargas de la misma página contaran como una sola. Se corrigió pasando `skipDedupe: true` a cada evento, para que los recuentos sean exactos.
+
+### 3.4 Ejecutar la aplicación en local
+```bash
+cd src
+python -m http.server 8000
+```
+y abrir `http://localhost:8000`. Es imprescindible usar un navegador sin bloqueador de anuncios para esa página (ver el apartado de problemas encontrados).
+
+### 3.5 Verificación en Grafana
+- En *Frontend Observability → centinela-frontend* aparecen sesiones, cargas de página y las métricas de rendimiento.
+- Para ver los datos en bruto: *Explore*, data source `grafanacloud-dreamynarwhal2201-logs`, rango de tiempo reciente y la consulta:
+```
+{app_id="4", kind="event"} | logfmt event_name | event_name=~"solicitud_.*|pieza_creada|stock_ajustado|operacion_rechazada"
+```
+Cada línea es un registro en formato logfmt con campos como `event_name=solicitud_creada` y `event_data_solicitud_id=SOL-004`.
+
+### 3.6 Dashboard
+El dashboard se llama **GPS · GA04 · Centinela — Salud del frontend**, se refresca cada 10 s y su rango por defecto es de 6 horas. Su definición está en el repositorio, en `monitoring/dashboard.json` (se importa desde *Dashboards → New → Import* eligiendo el data source de Loki).
+
+| # | Panel | Tipo | Qué muestra |
+|---|---|---|---|
+| 1 | Sesiones | Stat | Sesiones de usuario iniciadas |
+| 2 | Cargas de página | Stat | Páginas cargadas (evento `pagina_vista`) |
+| 3 | Solicitudes creadas | Stat | Solicitudes creadas con éxito |
+| 4 | Errores JavaScript | Stat | Excepciones capturadas en el navegador |
+| 5 | Cargas de página por página | Serie temporal | Evolución de las visitas a cada página |
+| 6 | Flujo de solicitudes por estado | Serie temporal | Creación, aceptación, rechazo, entrega y cancelación |
+| 7 | Operaciones de negocio (total) | Bar gauge | Recuento de cada operación en el rango |
+| 8 | Operaciones rechazadas por tipo | Bar gauge | Validaciones fallidas o estados no permitidos |
+| 9 | Tiempo de carga por página (ms) | Serie temporal | Tiempo medio de carga de cada página |
+| 10 | Actividad en directo | Logs | Últimos eventos de negocio recibidos |
+
+
+**Consultas LogQL utilizadas**
+
+Panel 1 · Sesiones
+```
+sum(count_over_time({app_id="4", kind="event"} |= "event_name=session_start" [$__range])) or vector(0)
+```
+Panel 2 · Cargas de página
+```
+sum(count_over_time({app_id="4", kind="event"} |= "event_name=pagina_vista" [$__range])) or vector(0)
+```
+Panel 3 · Solicitudes creadas
+```
+sum(count_over_time({app_id="4", kind="event"} |= "event_name=solicitud_creada" [$__range])) or vector(0)
+```
+Panel 4 · Errores JavaScript
+```
+sum(count_over_time({app_id="4", kind="exception"} [$__range])) or vector(0)
+```
+Panel 5 · Cargas de página por página
+```
+sum by (event_data_pagina) (count_over_time({app_id="4", kind="event"} | logfmt event_name, event_data_pagina | event_name="pagina_vista" [$__auto]))
+```
+Panel 6 · Flujo de solicitudes por estado
+```
+sum by (event_name) (count_over_time({app_id="4", kind="event"} | logfmt event_name | event_name=~"solicitud_.*" [$__auto]))
+```
+Panel 7 · Operaciones de negocio (total)
+```
+sum by (event_name) (count_over_time({app_id="4", kind="event"} | logfmt event_name | event_name=~"solicitud_creada|solicitud_aceptada|solicitud_rechazada|solicitud_entregada|solicitud_cancelada|pieza_creada|stock_ajustado|operacion_rechazada" [$__range]))
+```
+Panel 8 · Operaciones rechazadas por tipo
+```
+sum by (event_data_operacion) (count_over_time({app_id="4", kind="event"} | logfmt event_name, event_data_operacion | event_name="operacion_rechazada" [$__range]))
+```
+Panel 9 · Tiempo de carga por página
+```
+avg by (page_id) (avg_over_time({app_id="4", kind="event"} |= "event_name=faro.performance.navigation" | logfmt page_id, event_data_pageLoadTime | unwrap event_data_pageLoadTime [$__auto]))
+```
+Panel 10 · Actividad en directo
+```
+{app_id="4", kind="event"} | logfmt event_name, page_id | event_name=~"solicitud_creada|solicitud_aceptada|solicitud_rechazada|solicitud_entregada|solicitud_cancelada|pieza_creada|stock_ajustado|operacion_rechazada" | line_format "{{.event_name}}  ·  {{.page_id}}"
+```
+
+### 3.7 Generación de tráfico
+Como Centinela solo se ejecuta en local y Faro envía datos desde un navegador, no basta con lanzar peticiones HTTP. Se creó un generador en `scripts/`:
+
+- `generar-trafico.mjs`: abre Centinela en un navegador real (Edge o Chrome, con Playwright Core), navega por las páginas y repite ciclos de uso. También arranca un servidor estático sobre `src/` si no hay uno.
+- `acciones-pagina.mjs`: operaciones de negocio que se ejecutan dentro de la página (crear solicitudes válidas e inválidas, aceptar, rechazar, entregar, cancelar, crear piezas y ajustar stock).
+
+```bash
+cd scripts
+npm install
+node generar-trafico.mjs --minutos 10 --ritmo 20
+node generar-trafico.mjs --ver        # muestra la ventana del navegador
+```
+
+**Aviso:** es tráfico **simulado**. Llama a las propias funciones de la aplicación dentro de un navegador real, por lo que Faro lo trata igual que el uso de una persona, pero no es uso humano. Además de esto, el grupo usó la aplicación con normalidad en sus ordenadores. Cada navegador lanzado por el script tiene su propio `localStorage`, así que no afecta a los datos de cada persona.
+
+### 3.8 Publicación del dashboard
+1. Rango por defecto del dashboard en **Last 6 hours** y guardado (*Edit → Save dashboard*), para que la vista pública muestre histórico.
+2. *Share → Share externally → Link access: Anyone with the link* y aceptar la confirmación.
+3. Se activó **Enable time range** para que quien abra el enlace pueda cambiar el rango.
+4. URL generada: https://dreamynarwhal2201.grafana.net/public-dashboards/75b52131e97d4ee092804fcdf0893661
+
+Se comprobó que funciona desde una ventana de incógnito, sin sesión de Grafana, con los 10 paneles mostrando datos. La vista pública es de solo lectura y solo ejecuta las consultas guardadas en el dashboard.
+
+## 4. Problemas encontrados y soluciones
+
+| Problema | Causa | Solución |
+|---|---|---|
+| `net::ERR_BLOCKED_BY_CLIENT` al enviar datos a Faro | Un bloqueador de anuncios del navegador bloquea los colectores de telemetría | Desactivarlo en `localhost` o usar un perfil sin extensiones. El generador de tráfico usa un perfil limpio |
+| Error *Invalid redirect URI* al entrar en Grafana tras renombrar el stack | El inicio de sesión (OAuth) seguía apuntando a la URL antigua | Se volvió al nombre original del stack |
+| Los datos no llegaban abriendo los HTML con doble clic | Con `file://` el navegador no envía un origen válido y el colector aplica CORS | Servir la web por `http://localhost` |
+| Las consultas con `service_name` no devolvían datos | En los logs de Faro la etiqueta real es `app_id` (y `app`), no `service_name` | Se usa `{app_id="4"}` en las consultas |
+| Recuentos más bajos de lo esperado | Deduplicación por defecto de Faro | `skipDedupe: true` en cada evento |
+
+## 5. Limitaciones y posibles mejoras
+
+- **Los datos solo existen mientras se usa la aplicación**, porque se ejecuta en local. Si nadie la usa durante días, el dashboard solo mostrará el histórico anterior.
+- **Retención de logs limitada** en el plan gratuito de Grafana Cloud: los datos antiguos desaparecen pasado un tiempo.
+- **No hay backend**, así que no se monitorizan métricas de servidor (latencia HTTP, memoria, etc.) como las de la guía. Si el proyecto tuviera backend, se añadiría el agente OpenTelemetry.
+- La URL del colector de Faro es visible en el código del frontend; la protege la lista de orígenes permitidos.
+- Mejora posible: alertas en Grafana cuando suban los errores o las operaciones rechazadas.
+
+## 6. Mantenimiento
+
+- Si se modifica el dashboard desde la interfaz de Grafana, hay que exportarlo de nuevo (*Share → Export → Export as JSON*, con **Export the dashboard to use in another instance**) y actualizar `monitoring/dashboard.json`.
+- El token OTLP de la guía no se usa en este proyecto. Si se generó uno, puede revocarse.
+
+## 7. Reparto de tareas
+
+| Tarea | Responsable |
+|---|---|
+| Stack y aplicación en Grafana | Alfonso Canal Sánchez |
+| Instrumentación con Faro (`faro.js` y HTML) | Elena Cancho González |
+| Dashboard y consultas | Adolfo Lozano López |
+| Generador de tráfico | Jorge Acedo Guerra |
+| Wiki y revisión final | Sergio Jiménez Cruces |
