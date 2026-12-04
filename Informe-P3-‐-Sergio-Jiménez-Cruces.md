@@ -39,7 +39,7 @@ Cada commit tiene este formato, con la clave de mi subtarea:
 ## 3. Tareas en las que fui segundo asistente
 
 En las retrospectivas, el commit del acta lo hace Jorge. Yo participé como
-segundo asistente en [CONFIRMAR: lista de retrospectivas]. En esos casos no hice
+segundo asistente en algunas. En esos casos no hice
 commit. Registré a mano 1 h de mi tiempo en mi subtarea de Jira y la pasé a DONE.
 
 ## 4. Cómo seguí el flujo de trabajo
