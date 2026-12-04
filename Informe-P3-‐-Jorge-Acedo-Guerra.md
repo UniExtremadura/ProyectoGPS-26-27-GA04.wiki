@@ -18,14 +18,6 @@ Mi participación se ha centrado principalmente en la gestión Scrum y la docume
 
 ### 2. Trabajo realizado
 
-#### Desarrollo de US-001
-
-En el primer sprint participé en la tarea `SCRUM-10`, correspondiente a la búsqueda de piezas por nombre o código.
-
-En su historial aparecen las subtareas `SCRUM-89` (Frontend) y `SCRUM-90` (Backend), relacionadas con la interfaz de búsqueda, los datos de ejemplo y la lógica de filtrado.
-
-La integración se realizó mediante la [[Pull Request #10](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/10)](https://github.com/UniExtremadura/ProyectoGPS-26-27-GA04/pull/10).
-
 #### Gestión Scrum
 
 He participado en las reuniones de **Sprint Planning, Sprint Review y Sprint Retrospective** de los seis sprints, con 18 subtareas de gestión asignadas y finalizadas en Jira.
