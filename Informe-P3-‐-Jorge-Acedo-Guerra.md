@@ -60,21 +60,16 @@ En total, tengo **10 Pull Requests fusionadas** relacionadas con mis tareas, ade
 
 #### 4.1. Pull Requests en GitHub
 
-![Pull Requests de Jorge](PEGAR_AQUI_URL_CAPTURA_1)
+<img width="1269" height="880" alt="image" src="https://github.com/user-attachments/assets/9b7719ef-3a72-4160-add5-6c1bccd217e0" />
 
 *Figura 1. Pull Requests creadas por mi usuario `Tortu0`, mostrando las integraciones realizadas y su estado.*
 
 #### 4.2. Subtareas en Jira
 
-![Subtareas de Jorge en Jira](PEGAR_AQUI_URL_CAPTURA_2)
+<img width="1664" height="786" alt="image" src="https://github.com/user-attachments/assets/dcf9d41b-3703-4f08-9a9d-a77286ba68e5" />
+
 
 *Figura 2. Mis 18 subtareas de gestión Scrum asignadas en Jira, correspondientes a las reuniones de los seis sprints, todas en estado Finalizada.*
-
-#### 4.3. Historial GitFlow
-
-![Git Graph del proyecto](PEGAR_AQUI_URL_CAPTURA_3)
-
-*Figura 3. Historial de ramas, commits y merges del proyecto, mostrando la integración de las ramas feature en develop.*
 
 ### 5. Conclusión
 
