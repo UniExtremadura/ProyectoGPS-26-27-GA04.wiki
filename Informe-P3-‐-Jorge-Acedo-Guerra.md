@@ -60,13 +60,15 @@ En total, tengo **10 Pull Requests fusionadas** relacionadas con mis tareas, ade
 
 #### 4.1. Pull Requests en GitHub
 
-<img width="750" height="1000" alt="image" src="https://github.com/user-attachments/assets/9b7719ef-3a72-4160-add5-6c1bccd217e0" />
+<img width="1269" height="880" alt="PR" src="https://github.com/user-attachments/assets/c5655281-18b7-4809-b7f9-e38b0d331bd6" />
+
 
 *Figura 1. Pull Requests creadas por mi usuario `Tortu0`, mostrando las integraciones realizadas y su estado.*
 
 #### 4.2. Subtareas en Jira
 
-<img width="1664" height="786" alt="image" src="https://github.com/user-attachments/assets/dcf9d41b-3703-4f08-9a9d-a77286ba68e5" />
+
+<img width="1664" height="786" alt="JIRA" src="https://github.com/user-attachments/assets/bfa4a91d-8e51-4c60-84d8-b116944f6c82" />
 
 
 *Figura 2. Mis 18 subtareas de gestión Scrum asignadas en Jira, correspondientes a las reuniones de los seis sprints, todas en estado Finalizada.*
