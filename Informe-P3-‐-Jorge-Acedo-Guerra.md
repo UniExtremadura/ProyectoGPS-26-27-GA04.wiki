@@ -14,7 +14,7 @@
 
 Durante la Práctica 3 he participado en el desarrollo y seguimiento de **Centinela**, utilizando GitHub y Jira para organizar las tareas, controlar los cambios e integrar el trabajo de los distintos miembros del equipo.
 
-Mi participación se ha centrado principalmente en la gestión Scrum y la documentación de reuniones, además de intervenir en la historia de usuario US-001.
+Mi participación se ha centrado principalmente en la gestión Scrum y la documentación de reuniones.
 
 ### 2. Trabajo realizado
 
